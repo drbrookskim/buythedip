@@ -2878,6 +2878,18 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.classList.add('leonardo-pulse');
   }, true);
 
+  // URL query parameter support (?ticker=005930.KS&name=삼성전자)
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qTicker = (urlParams.get('ticker') || urlParams.get('symbol') || '').trim();
+    const qName = (urlParams.get('name') || '').trim();
+    if (qTicker && selectedSymbolInput && stockSearchInput) {
+      selectedSymbolInput.value = qTicker;
+      stockSearchInput.value = qName ? `${qName} (${qTicker})` : qTicker;
+      if (typeof addRecentSearch === 'function') addRecentSearch(qName || qTicker, qTicker);
+    }
+  } catch (_) {}
+
   // Initial Run on load
   runSimulation();
 });

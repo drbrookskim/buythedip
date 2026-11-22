@@ -8,6 +8,37 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  function getBtdThemePalette() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return isLight ? {
+      isLight: true,
+      primary: '#059669',
+      primaryBg: 'rgba(5, 150, 105, 0.14)',
+      canvas: '#FFFFFF',
+      tooltipBg: 'rgba(255, 255, 255, 0.96)',
+      tooltipTitle: '#059669',
+      tooltipBody: '#0F172A',
+      tooltipBorder: '#CBD5E1',
+      grid: 'rgba(148, 163, 184, 0.28)',
+      tick: '#475569',
+      legend: '#1E293B',
+      blueLine: '#0284C7',
+    } : {
+      isLight: false,
+      primary: '#00D992',
+      primaryBg: 'rgba(0, 217, 146, 0.18)',
+      canvas: '#101010',
+      tooltipBg: 'rgba(26, 26, 26, 0.96)',
+      tooltipTitle: '#00D992',
+      tooltipBody: '#F2F2F2',
+      tooltipBorder: '#3D3A39',
+      grid: 'rgba(61, 58, 57, 0.45)',
+      tick: '#8B949E',
+      legend: '#F2F2F2',
+      blueLine: '#38BDF8',
+    };
+  }
+
   // DOM Elements
   const runSimBtn = document.getElementById('runSimBtn');
 
@@ -2385,15 +2416,15 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: forecast ? forecast.forecastLabel : 'AI 예측 목표 경로 (Forecast)',
             data: forecastData,
-            borderColor: forecast ? forecast.forecastColor : '#00D992',
-            backgroundColor: forecast ? forecast.forecastBg : 'rgba(0, 217, 146, 0.20)',
+            borderColor: forecast ? forecast.forecastColor : getBtdThemePalette().primary,
+            backgroundColor: forecast ? forecast.forecastBg : getBtdThemePalette().primaryBg,
             borderWidth: 2,
             borderDash: [4, 4],
             pointStyle: 'circle',
             pointRadius: 4,
             pointHoverRadius: 6,
-            pointBackgroundColor: forecast ? forecast.forecastColor : '#00D992',
-            pointBorderColor: '#101010',
+            pointBackgroundColor: forecast ? forecast.forecastColor : getBtdThemePalette().primary,
+            pointBorderColor: getBtdThemePalette().canvas,
             pointBorderWidth: 1.5,
             tension: 0.25,
             showLine: true
@@ -2428,10 +2459,10 @@ document.addEventListener('DOMContentLoaded', () => {
             yAlign: 'bottom',
             caretSize: 6,
             caretPadding: 8,
-            backgroundColor: 'rgba(26, 26, 26, 0.96)',
-            titleColor: '#00D992',
-            bodyColor: '#F2F2F2',
-            borderColor: '#3D3A39',
+            backgroundColor: getBtdThemePalette().tooltipBg,
+            titleColor: getBtdThemePalette().tooltipTitle,
+            bodyColor: getBtdThemePalette().tooltipBody,
+            borderColor: getBtdThemePalette().tooltipBorder,
             borderWidth: 1,
             padding: { top: 8, bottom: 8, left: 12, right: 12 },
             cornerRadius: 6,
@@ -2544,9 +2575,9 @@ document.addEventListener('DOMContentLoaded', () => {
           x: { 
             min: initialMinLabel,
             max: initialMaxLabel,
-            grid: { color: 'rgba(61, 58, 57, 0.45)' }, 
+            grid: { color: getBtdThemePalette().grid }, 
             ticks: { 
-              color: '#8B949E', 
+              color: getBtdThemePalette().tick, 
               font: { family: "'IBM Plex Mono', 'Inter', sans-serif", size: 11 },
               maxTicksLimit: 10 
             } 
@@ -2554,9 +2585,9 @@ document.addEventListener('DOMContentLoaded', () => {
           y: { 
             suggestedMin: stockYMin,
             suggestedMax: stockYMax,
-            grid: { color: 'rgba(61, 58, 57, 0.45)' }, 
+            grid: { color: getBtdThemePalette().grid }, 
             ticks: { 
-              color: '#8B949E', 
+              color: getBtdThemePalette().tick, 
               font: { family: "'IBM Plex Mono', 'Inter', sans-serif", size: 11 },
               callback: function(value) {
                 if (value >= 1000) {
@@ -2754,28 +2785,28 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: `${stockTitle} 눌림목 전략 잔고`,
             data: equityCurve,
-            borderColor: '#00D992',
-            backgroundColor: 'rgba(0, 217, 146, 0.12)',
+            borderColor: getBtdThemePalette().primary,
+            backgroundColor: getBtdThemePalette().primaryBg,
             fill: true,
             borderWidth: 2.2,
             pointRadius: 0,
             pointHoverRadius: 5,
-            pointHoverBackgroundColor: '#00D992',
-            pointHoverBorderColor: '#FFFFFF',
+            pointHoverBackgroundColor: getBtdThemePalette().primary,
+            pointHoverBorderColor: getBtdThemePalette().canvas,
             pointHoverBorderWidth: 2,
             tension: 0.15
           },
           {
             label: `${stockTitle} 단순 보유 (Buy & Hold)`,
             data: buyHoldEquity,
-            borderColor: '#38BDF8',
+            borderColor: getBtdThemePalette().blueLine,
             backgroundColor: 'transparent',
             borderWidth: 1.8,
             borderDash: [5, 4],
             pointRadius: 0,
             pointHoverRadius: 4,
-            pointHoverBackgroundColor: '#38BDF8',
-            pointHoverBorderColor: '#FFFFFF',
+            pointHoverBackgroundColor: getBtdThemePalette().blueLine,
+            pointHoverBorderColor: getBtdThemePalette().canvas,
             pointHoverBorderWidth: 1.5,
             tension: 0.1
           }
@@ -2790,7 +2821,7 @@ document.addEventListener('DOMContentLoaded', () => {
             display: true, 
             position: 'top',
             labels: { 
-              color: '#F2F2F2', 
+              color: getBtdThemePalette().legend, 
               font: { family: "'Inter', sans-serif", weight: '600', size: 12 },
               usePointStyle: true,
               pointStyle: 'circle',
@@ -2798,10 +2829,10 @@ document.addEventListener('DOMContentLoaded', () => {
             } 
           },
           tooltip: {
-            backgroundColor: 'rgba(26, 26, 26, 0.96)',
-            titleColor: '#00D992',
-            bodyColor: '#F2F2F2',
-            borderColor: '#3D3A39',
+            backgroundColor: getBtdThemePalette().tooltipBg,
+            titleColor: getBtdThemePalette().tooltipTitle,
+            bodyColor: getBtdThemePalette().tooltipBody,
+            borderColor: getBtdThemePalette().tooltipBorder,
             borderWidth: 1,
             cornerRadius: 6,
             padding: 10,
@@ -2823,17 +2854,17 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         scales: {
           x: { 
-            grid: { color: 'rgba(61, 58, 57, 0.45)' }, 
+            grid: { color: getBtdThemePalette().grid }, 
             ticks: { 
-              color: '#8B949E', 
+              color: getBtdThemePalette().tick, 
               font: { family: "'IBM Plex Mono', 'Inter', sans-serif", size: 11 }, 
               maxTicksLimit: 8 
             } 
           },
           y: { 
-            grid: { color: 'rgba(61, 58, 57, 0.45)' }, 
+            grid: { color: getBtdThemePalette().grid }, 
             ticks: { 
-              color: '#8B949E', 
+              color: getBtdThemePalette().tick, 
               font: { family: "'IBM Plex Mono', 'Inter', sans-serif", size: 11 },
               callback: function(v) { return '₩ ' + (v >= 1000000 ? (v / 10000).toLocaleString() + '만' : v.toLocaleString()); }
             } 
@@ -2881,9 +2912,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // URL query parameter support (?ticker=005930.KS&name=삼성전자&theme=light|dark)
   try {
     const urlParams = new URLSearchParams(window.location.search);
-    const qTheme = urlParams.get('theme');
+    const qTheme = urlParams.get('theme') || localStorage.getItem('btd-theme');
     if (qTheme === 'light' || qTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', qTheme);
+      try { localStorage.setItem('btd-theme', qTheme); } catch (_) {}
     }
     const qTicker = (urlParams.get('ticker') || urlParams.get('symbol') || '').trim();
     const qName = (urlParams.get('name') || '').trim();

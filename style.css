@@ -128,6 +128,18 @@ body {
   word-break: keep-all;
   overflow-wrap: break-word;
 }
+:root[data-theme="light"] body {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+}
+:root[data-theme="light"] .legend-filter-btn[data-signal="TS"].active,
+:root[data-theme="light"] .legend-filter-btn[data-signal="TS"].active .legend-text,
+:root[data-theme="light"] .legend-filter-btn[data-signal="TS"].active .legend-count {
+  color: #FFFFFF !important;
+}
+:root[data-theme="light"] .legend-filter-btn[data-signal="TC"].active::before { background: #64748B; }
+:root[data-theme="light"] .legend-filter-btn[data-signal="TC"].active .legend-count { color: #FFFFFF !important; }
 
 ::selection {
   background: var(--primary);

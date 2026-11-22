@@ -140,6 +140,39 @@ body {
 }
 :root[data-theme="light"] .legend-filter-btn[data-signal="TC"].active::before { background: #64748B; }
 :root[data-theme="light"] .legend-filter-btn[data-signal="TC"].active .legend-count { color: #FFFFFF !important; }
+:root[data-theme="light"] .btn-preset:hover,
+:root[data-theme="light"] .kpi-pill:hover {
+  background: #F1F5F9 !important;
+  border-color: var(--primary) !important;
+}
+:root[data-theme="light"] .btn-preset.active {
+  background: #ECFDF5 !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 4px 16px rgba(5, 150, 105, 0.14) !important;
+}
+:root[data-theme="light"] .btn-preset.active .preset-title,
+:root[data-theme="light"] .btn-preset.active .preset-desc {
+  color: #0F172A !important;
+}
+:root[data-theme="light"] .btn-preset.active .preset-tag {
+  background: rgba(5, 150, 105, 0.12) !important;
+  border-color: rgba(5, 150, 105, 0.30) !important;
+  color: #047857 !important;
+}
+:root[data-theme="light"] .kpi-pill,
+:root[data-theme="light"] .btn-preset,
+:root[data-theme="light"] .recent-chip,
+:root[data-theme="light"] .preset-tag,
+:root[data-theme="light"] .pill-sub,
+:root[data-theme="light"] .forecast-prob-badge {
+  --pill-fill-color: rgba(5, 150, 105, 0.10);
+}
+:root[data-theme="light"] .btn-chart-ctrl:hover,
+:root[data-theme="light"] .tab-filter:hover,
+:root[data-theme="light"] .btn-cap-chip:hover {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+}
 
 ::selection {
   background: var(--primary);

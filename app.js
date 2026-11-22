@@ -2926,6 +2926,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (_) {}
 
+  const btdThemeToggleBtn = document.getElementById('btdThemeToggleBtn');
+  if (btdThemeToggleBtn) {
+    btdThemeToggleBtn.addEventListener('click', () => {
+      setTimeout(() => runSimulation(), 20);
+    });
+  }
+
   // Initial Run on load
   runSimulation();
 });

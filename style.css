@@ -63,6 +63,40 @@
   --shadow-lg: var(--shadow-level-3);
 }
 
+:root[data-theme="light"] {
+  --primary: #059669;
+  --primary-soft: #10B981;
+  --primary-deep: #047857;
+  --on-primary: #FFFFFF;
+
+  --canvas: #F8FAFC;
+  --canvas-soft: #FFFFFF;
+  --canvas-card: #FFFFFF;
+  --canvas-text-soft: #1E293B;
+
+  --hairline: #CBD5E1;
+  --hairline-soft: #E2E8F0;
+  --hairline-green: rgba(5, 150, 105, 0.25);
+
+  --ink: #0F172A;
+  --ink-strong: #020617;
+  --body: #334155;
+  --mute: #64748B;
+
+  --emerald: #059669;
+  --emerald-bg: rgba(5, 150, 105, 0.10);
+  --rose: #DC2626;
+  --rose-bg: rgba(220, 38, 38, 0.10);
+  --amber: #D97706;
+  --amber-bg: rgba(217, 119, 6, 0.10);
+  --cyan: #0284C7;
+  --cyan-bg: rgba(2, 132, 199, 0.10);
+  --cobalt: #059669;
+  --shadow-level-1: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--hairline-soft);
+  --shadow-level-2: 0 4px 14px rgba(5, 150, 105, 0.12), 0 0 0 1px var(--primary);
+  --shadow-level-3: 0 16px 40px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--hairline-soft);
+}
+
 /* Base Reset & OpenType Settings */
 * {
   box-sizing: border-box;

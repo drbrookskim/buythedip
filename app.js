@@ -434,7 +434,187 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (timeframeSelect) timeframeSelect.addEventListener('change', runSimulation);
-  if (runSimBtn) runSimBtn.addEventListener('click', runSimulation);
+
+  // ── Command Button Search (signnith 동일) ──
+  (() => {
+    const root = document.getElementById('cmdSearchRoot');
+    const pill = document.getElementById('cmdSearchPill');
+    const btn = document.getElementById('cmdSearchBtn');
+    const input = document.getElementById('stockSearchInput');
+    const escBtn = document.getElementById('cmdEscBtn');
+    const kMod = document.getElementById('cmdKeyMod');
+    const kKey = document.getElementById('cmdKeyK');
+    if (!root || !pill || !btn || !input) return;
+
+    const isMac = /mac|iphone|ipad|ipod/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? '');
+    if (kMod) kMod.textContent = isMac ? '⌘' : 'Ctrl';
+
+    const closedW = () => Math.max(118, Math.ceil(btn.offsetWidth) || 128);
+    const openW = () => Math.min(360, Math.max(240, window.innerWidth - 40));
+    let w = closedW(), wv = 0, wt = w, sc = 1, scv = 0, sct = 1, isOpen = false;
+    let lastT = performance.now();
+
+    function loop(now) {
+      const dt = Math.min((now - lastT) / 1000, 1 / 30); lastT = now;
+      const sub = 4, h = dt / sub;
+      for (let i = 0; i < sub; i++) {
+        const aw = -300 * (w - wt) - 28 * wv; wv += aw * h; w += wv * h;
+        const asc = -520 * (sc - sct) - 34 * scv; scv += asc * h; sc += scv * h;
+      }
+      pill.style.width = `${Math.max(96, w).toFixed(2)}px`;
+      pill.style.transform = Math.abs(sc - 1) > 0.001 ? `scale(${sc.toFixed(4)})` : '';
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    const setOpen = (next, focusInput = false, clear = false) => {
+      if (isOpen === next) return;
+      isOpen = next;
+      pill.classList.toggle('open', next);
+      btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+      wt = next ? openW() : closedW();
+      if (next) {
+        if (focusInput) setTimeout(() => input.focus({ preventScroll: true }), 40);
+      } else {
+        if (clear) input.value = '';
+        if (typeof searchResultsDiv !== 'undefined' && searchResultsDiv) searchResultsDiv.classList.remove('active');
+        input.blur();
+      }
+    };
+    window.openCmdSearch = () => setOpen(true, true);
+
+    btn.addEventListener('pointerdown', () => { if (!isOpen) sct = 0.97; });
+    btn.addEventListener('pointerup', () => { sct = 1; });
+    btn.addEventListener('pointerleave', () => { sct = 1; });
+    btn.addEventListener('click', () => setOpen(true, true));
+    escBtn?.addEventListener('click', () => setOpen(false, false, true));
+
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (isOpen && !input.value.trim() && !root.contains(document.activeElement)) setOpen(false, false, false);
+      }, 120);
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); setOpen(false, false, true); }
+    });
+    document.addEventListener('pointerdown', e => {
+      if (isOpen && !root.contains(e.target)) setOpen(false, false, false);
+    });
+
+    const isTyping = t => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    window.addEventListener('keydown', e => {
+      const modDown = isMac ? e.metaKey : e.ctrlKey;
+      const kDown = e.key.toLowerCase() === 'k' || e.code === 'KeyK';
+      if (!isOpen) {
+        if (kMod) kMod.dataset.on = modDown ? 'true' : '';
+        if (kKey) kKey.dataset.on = kDown ? 'true' : '';
+        sct = (modDown || kDown) ? 0.97 : 1;
+      }
+      if (!e.repeat && modDown && kDown) {
+        e.preventDefault();
+        setOpen(!isOpen, !isOpen, false);
+        return;
+      }
+      if (!isOpen && e.key === '/' && !isTyping(e.target)) {
+        e.preventDefault();
+        setOpen(true, true);
+      }
+    });
+    const resetKeys = e => {
+      const modDown = e ? (isMac ? e.metaKey : e.ctrlKey) : false;
+      const kDown = e ? (e.key?.toLowerCase() === 'k' || e.code === 'KeyK') && e.type === 'keydown' : false;
+      if (kMod) kMod.dataset.on = modDown ? 'true' : '';
+      if (kKey) kKey.dataset.on = kDown ? 'true' : '';
+      if (!modDown && !kDown) sct = 1;
+    };
+    window.addEventListener('keyup', resetKeys);
+    window.addEventListener('blur', () => resetKeys(null));
+  })();
+
+  // ── Kokonut UI Undo Button (#runSimBtn) ──
+  (() => {
+    const wrap = document.getElementById('runUndoWrap');
+    const btn = document.getElementById('runSimBtn');
+    const inner = document.getElementById('runSimBtnIn');
+    const path = document.getElementById('runUndoPath');
+    if (!wrap || !btn || !inner || !path) return;
+
+    const STROKE = 1.5, DURATION = 3200, RESET_AFTER = 2000;
+    const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || '');
+    let phase = 'idle', seconds = Math.ceil(DURATION / 1000);
+    let hovered = false, elapsed = 0, remaining = 1, raf = 0, last = 0, resetTimer = null;
+
+    const pillPath = (w, h) => {
+      const s = STROKE / 2, r = h / 2 - s, left = s + r, right = w - s - r;
+      return `M ${w / 2} ${s} H ${right} A ${r} ${r} 0 0 1 ${right} ${h - s} H ${left} A ${r} ${r} 0 0 1 ${left} ${s} Z`;
+    };
+    const paint = () => {
+      try { const len = path.getTotalLength(); path.style.strokeDasharray = `${len * remaining} ${len}`; } catch {}
+    };
+    const syncPath = () => {
+      if (!btn.offsetWidth || !btn.offsetHeight) return;
+      path.setAttribute('d', pillPath(btn.offsetWidth, btn.offsetHeight));
+      paint();
+    };
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => { if (inner.offsetWidth) btn.style.width = `${inner.offsetWidth + 2}px`; }).observe(inner);
+      new ResizeObserver(syncPath).observe(btn);
+    }
+
+    function renderPhase() {
+      wrap.dataset.pending = phase === 'pending' ? 'true' : 'false';
+      btn.dataset.phase = phase;
+      btn.setAttribute('aria-disabled', phase === 'done' ? 'true' : 'false');
+      if (phase === 'idle') {
+        inner.innerHTML = `<span class="undo-phase"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>분석 시작</span></span>`;
+      } else if (phase === 'pending') {
+        inner.innerHTML = `<span class="undo-phase"><span class="undo-muted">분석 예약</span><span class="undo-sep" aria-hidden="true"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg><span>취소</span><span class="undo-cd"><span>${seconds}</span></span><kbd class="undo-kbd">${isMac ? '⌘Z' : 'Ctrl Z'}</kbd></span>`;
+      } else {
+        inner.innerHTML = `<span class="undo-phase"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>분석 실행</span></span>`;
+      }
+      requestAnimationFrame(syncPath);
+    }
+
+    function undo() { cancelAnimationFrame(raf); phase = 'idle'; renderPhase(); }
+
+    function startPending() {
+      clearTimeout(resetTimer);
+      phase = 'pending'; elapsed = 0; remaining = 1; seconds = Math.ceil(DURATION / 1000);
+      renderPhase(); last = performance.now();
+      const tick = now => {
+        if (phase !== 'pending') return;
+        if (!(hovered || document.hidden)) elapsed += now - last;
+        last = now;
+        const left = Math.max(0, DURATION - elapsed);
+        remaining = left / DURATION; paint();
+        const nextSec = Math.ceil(left / 1000);
+        if (nextSec !== seconds) {
+          seconds = nextSec;
+          const cd = wrap.querySelector('.undo-cd');
+          if (cd) cd.innerHTML = `<span>${seconds}</span>`;
+        }
+        if (left === 0) {
+          phase = 'done'; renderPhase();
+          runSimulation();
+          resetTimer = setTimeout(() => { phase = 'idle'; renderPhase(); }, RESET_AFTER);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+
+    btn.addEventListener('click', () => { if (phase === 'idle') startPending(); else if (phase === 'pending') undo(); });
+    btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovered = true; });
+    btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hovered = false; });
+    window.addEventListener('keydown', e => {
+      if (phase !== 'pending') return;
+      const mod = e.metaKey || e.ctrlKey;
+      const t = e.target;
+      const editable = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 'z' && !editable) { e.preventDefault(); undo(); }
+    });
+  })();
 
   // -------------------------------------------------------------
   // Modals & Navigation Event Listeners

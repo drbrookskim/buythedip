@@ -63,18 +63,24 @@
       <section class="search-hero-card">
         <div class="search-hero-content">
           <div class="search-main-row">
-            <!-- Search Box with Autocomplete Dropdown -->
-            <div class="search-input-box-wrapper">
-              <div class="search-bar-input-group">
-                <input type="text" id="stockSearchInput" placeholder="종목명 또는 심볼 검색 (예: 삼성전자, SK하이닉스, 알테오젠, 005930, AAPL)..." autocomplete="off" value="삼성전자 (005930)">
-                <button type="button" id="clearSearchInputBtn" class="btn-clear-input" title="검색어 지우기">
-                  <i class="fa-solid fa-xmark"></i>
+            <!-- Search Box with Command Button + Autocomplete Dropdown -->
+            <div class="search-input-box-wrapper btd-cmd-wrap" id="cmdSearchRoot" style="flex:0 0 auto;width:auto">
+              <div class="btd-cmd-pill" id="cmdSearchPill" style="width:128px">
+                <button type="button" class="btd-cmd-btn" id="cmdSearchBtn" aria-expanded="false">
+                  <span>Search</span>
+                  <span class="btd-cmd-keys" aria-hidden="true">
+                    <kbd class="btd-cmd-kbd" id="cmdKeyMod">⌘</kbd>
+                    <kbd class="btd-cmd-kbd" id="cmdKeyK">K</kbd>
+                  </span>
                 </button>
-                <button type="button" id="runSimBtn" class="btn-search-submit" title="검색 및 시뮬레이션 실행">
-                  <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
+                <div class="btd-cmd-field" id="cmdSearchField">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--cb-muted);flex-shrink:0" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="text" id="stockSearchInput" class="btd-cmd-input" placeholder="종목명 또는 티커 검색..." autocomplete="off" value="삼성전자 (005930)" aria-label="종목 검색">
+                  <button type="button" id="clearSearchInputBtn" style="display:none" aria-hidden="true"></button>
+                  <button type="button" class="btd-cmd-kbd" id="cmdEscBtn" title="닫기 (Esc)">Esc</button>
+                </div>
               </div>
-              <div id="searchResults" class="search-dropdown"></div>
+              <div id="searchResults" class="search-dropdown" style="min-width:340px"></div>
               <!-- Hidden input to store selected stock symbol -->
               <input type="hidden" id="selectedSymbol" value="005930">
             </div>
@@ -108,6 +114,17 @@
               <button type="button" id="estimationBtn" class="btn btn-estimation" title="실시간 예측 및 전략 시뮬레이션 실행 (Estimation & Simulation)">
                 <i class="fa-solid fa-bolt-lightning"></i> <span>Estimation</span>
               </button>
+              <span class="undo-wrap" id="runUndoWrap" data-pending="false">
+                <button type="button" class="undo-btn" id="runSimBtn" aria-label="분석 시작">
+                  <span class="undo-btn-in" id="runSimBtnIn">
+                    <span class="undo-phase">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                      <span>분석 시작</span>
+                    </span>
+                  </span>
+                </button>
+                <svg class="undo-svg" aria-hidden="true"><title>실행 취소 남은 시간</title><path id="runUndoPath"/></svg>
+              </span>
             </div>
           </div>
 

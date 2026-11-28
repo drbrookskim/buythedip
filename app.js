@@ -1823,6 +1823,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const bhReturnPct = ((finalBhBalance - initialCapital) / initialCapital) * 100;
     const alphaPct = ((finalBalance - finalBhBalance) / initialCapital) * 100;
 
+    // Store latest BuyTheDip metrics for Signnith feedback handoff
+    try {
+      const sym = (selectedSymbolInput?.value || '').trim();
+      const pfNorm = Math.max(-1, Math.min(1, (profitFactor - 1.0) / 1.5));
+      const wrNorm = Math.max(-1, Math.min(1, (winRate - 50) / 30));
+      const score = trades.length > 0 ? Math.round((pfNorm * 0.6 + wrNorm * 0.4) * 1000) / 1000 : 0;
+      window.__btdLatestFeedback = {
+        ticker: sym,
+        score,
+        summary: `wr=${winRate.toFixed(1)}%,pf=${profitFactor.toFixed(2)},mdd=-${(maxDrawdown * 100).toFixed(2)}%,trades=${trades.length}`
+      };
+    } catch (_) {}
+
     const stockTitle = chartSymbolName ? chartSymbolName.textContent : '현재 분석 종목';
 
     const modalStockBadge = document.getElementById('modalStockBadge');
@@ -3006,18 +3019,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // URL query parameter support (?ticker=005930.KS&name=삼성전자&theme=light|dark)
   try {
+    const suiteCtx = window.SignnithSuite ? window.SignnithSuite.readSuiteContext() : null;
     const urlParams = new URLSearchParams(window.location.search);
-    const qTheme = urlParams.get('theme') || localStorage.getItem('btd-theme');
+    const qTheme = (suiteCtx && suiteCtx.theme) || urlParams.get('theme') || localStorage.getItem('btd-theme');
     if (qTheme === 'light' || qTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', qTheme);
       try { localStorage.setItem('btd-theme', qTheme); } catch (_) {}
     }
-    const qTicker = (urlParams.get('ticker') || urlParams.get('symbol') || '').trim();
-    const qName = (urlParams.get('name') || '').trim();
+    const qTicker = (suiteCtx && suiteCtx.ticker) || (urlParams.get('ticker') || urlParams.get('symbol') || '').trim();
+    const qName = (suiteCtx && suiteCtx.name) || (urlParams.get('name') || '').trim();
     if (qTicker && selectedSymbolInput && stockSearchInput) {
       selectedSymbolInput.value = qTicker;
       stockSearchInput.value = qName ? `${qName} (${qTicker})` : qTicker;
       if (typeof addRecentSearch === 'function') addRecentSearch(qName || qTicker, qTicker);
+    }
+
+    const ctxBar = document.getElementById('signnithContextBar');
+    const ctxText = document.getElementById('signnithContextText');
+    const fbBtn = document.getElementById('sendSignnithFeedbackBtn');
+    if (ctxBar && ctxText && suiteCtx && (suiteCtx.from === 'signnith' || suiteCtx.signal)) {
+      const sig = suiteCtx.signal;
+      const confPct = sig && sig.confidence != null ? `${Math.round(sig.confidence * 100)}%` : '-';
+      const scoreTxt = sig && sig.combined != null ? sig.combined.toFixed(2) : '-';
+      ctxText.innerHTML = sig
+        ? `<strong>Signnith 기준 신호</strong> <span>${sig.action || 'HOLD'}</span> · <span>신뢰도 ${confPct}</span> · <span>점수 ${scoreTxt}</span>`
+        : `<strong>Signnith</strong>에서 전달된 종목 컨텍스트`;
+      ctxBar.style.display = 'flex';
+      if (fbBtn && window.SignnithSuite) {
+        fbBtn.addEventListener('click', () => {
+          const fb = window.__btdLatestFeedback || { ticker: qTicker, score: 0, summary: 'no_trades' };
+          const url = window.SignnithSuite.buildFeedbackUrl('buythedip', {
+            ticker: fb.ticker || qTicker,
+            theme: document.documentElement.getAttribute('data-theme') || 'dark',
+            signalId: sig && sig.signalId ? sig.signalId : '',
+            feedbackScore: fb.score,
+            feedbackSummary: fb.summary
+          });
+          window.open(url, '_blank');
+        });
+      }
     }
   } catch (_) {}
 

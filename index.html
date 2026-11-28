@@ -18,6 +18,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 
   <link rel="stylesheet" href="style.css?v=20261122">
+  <script src="https://drbrookskim.github.io/signnith/shared/suite-bridge.js"></script>
   <script>
     try {
       var _qt = new URLSearchParams(location.search).get('theme');
@@ -56,6 +57,13 @@
 
     <!-- Main Content Flow (Journey: 1. Search -> 2. AI Strategy -> 3. Pill KPIs -> 4. Full-Width Chart) -->
     <main class="main-flow-container">
+      <!-- Signnith Orchestrator Context & Feedback Bar (shown when launched from Signnith) -->
+      <section id="signnithContextBar" style="display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;margin-bottom:14px;border-radius:12px;border:1px solid rgba(255,138,0,0.35);background:rgba(255,138,0,0.08);font-size:0.84rem;">
+        <div id="signnithContextText" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+        <button type="button" id="sendSignnithFeedbackBtn" class="btn btn-secondary" style="height:32px;padding:0 12px;font-size:0.78rem;border-radius:999px;border-color:rgba(255,138,0,0.45);">
+          Signnith로 되먹임 전송
+        </button>
+      </section>
 
       <!-- ========================================================================= -->
       <!-- 1. 종목 검색 & 최근 검색어 (Hero Search Section)                           -->

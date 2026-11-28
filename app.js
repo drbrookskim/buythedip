@@ -3020,6 +3020,29 @@ document.addEventListener('DOMContentLoaded', () => {
   // URL query parameter support (?ticker=005930.KS&name=삼성전자&theme=light|dark)
   try {
     const suiteCtx = window.SignnithSuite ? window.SignnithSuite.readSuiteContext() : null;
+    const _uParams = new URLSearchParams(window.location.search);
+    const _uNameParam = (suiteCtx && suiteCtx.user && suiteCtx.user.name) || _uParams.get('u_name') || '';
+    const _uAvatarParam = (suiteCtx && suiteCtx.user && suiteCtx.user.avatar) || _uParams.get('u_avatar') || '';
+    let _suiteUser = null;
+    if (_uNameParam) {
+      _suiteUser = { name: _uNameParam, avatar: _uAvatarParam };
+      try { sessionStorage.setItem('btd_suite_user', JSON.stringify(_suiteUser)); } catch (_) {}
+    } else {
+      try { _suiteUser = JSON.parse(sessionStorage.getItem('btd_suite_user') || 'null'); } catch (_) {}
+    }
+    const _userChip = document.getElementById('suiteUserChip');
+    if (_userChip && _suiteUser && _suiteUser.name) {
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const init = esc(_suiteUser.name.slice(0, 1) || '?');
+      _userChip.innerHTML = (_suiteUser.avatar ? `<img src="${esc(_suiteUser.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="suite-user-chip__fallback">${init}</span>`) + `<span>${esc(_suiteUser.name)}</span>`;
+      _userChip.style.display = 'inline-flex';
+      _userChip.addEventListener('click', () => {
+        if (confirm('Signnith 로그인 연동을 해제하시겠습니까?')) {
+          try { sessionStorage.removeItem('btd_suite_user'); } catch (_) {}
+          _userChip.style.display = 'none';
+        }
+      });
+    }
     const urlParams = new URLSearchParams(window.location.search);
     const qTheme = (suiteCtx && suiteCtx.theme) || urlParams.get('theme') || localStorage.getItem('btd-theme');
     if (qTheme === 'light' || qTheme === 'dark') {

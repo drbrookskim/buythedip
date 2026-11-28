@@ -2714,3 +2714,38 @@ html[data-theme="light"] .db-refine-btn {
   opacity: 0;
   will-change: transform, opacity;
 }
+
+.suite-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline, rgba(148, 163, 184, 0.25));
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.suite-user-chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.suite-user-chip__fallback {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 138, 0, 0.22);
+  color: #ff8a00;
+  font-size: 11px;
+  font-weight: 700;
+}

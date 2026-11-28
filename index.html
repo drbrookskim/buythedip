@@ -44,6 +44,7 @@
         </div>
       </div>
       <div class="header-actions" style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="suiteUserChip" class="suite-user-chip" style="display:none" title="Signnith 로그인 연동 (클릭 시 해제)"></button>
         <button type="button" id="btdThemeToggleBtn" class="btn btn-secondary" onclick="(function(){var c=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',c);try{localStorage.setItem('btd-theme',c);}catch(e){}var s=document.getElementById('btdThemeSvg');if(s)s.innerHTML=c==='light'?'<circle cx=&quot;8&quot; cy=&quot;8&quot; r=&quot;3&quot;/><path d=&quot;M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1&quot;/>':'<path d=&quot;M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z&quot;/>';})()" title="테마 변경" aria-label="테마 변경" style="width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;">
           <svg id="btdThemeSvg" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>
         </button>

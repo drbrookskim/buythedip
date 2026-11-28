@@ -3055,7 +3055,8 @@ document.addEventListener('DOMContentLoaded', () => {
             feedbackScore: fb.score,
             feedbackSummary: fb.summary
           });
-          window.open(url, '_blank');
+          const win = window.open(url, '_blank');
+          if (!win) window.location.href = url;
         };
         const txt = fbBtn.querySelector('.db-refine-txt');
         const spin = fbBtn.querySelector('.db-refine-spin');
@@ -3092,7 +3093,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!settled()) raf = requestAnimationFrame(loop); else raf = 0;
           };
           fbBtn.addEventListener('click', () => {
-            openFeedback();
             if (state !== 'idle') return;
             timers.forEach(clearTimeout); timers = [];
             state = 'load'; T.t = 0; W.t = LOAD_W; P.t = 1;
@@ -3101,6 +3101,7 @@ document.addEventListener('DOMContentLoaded', () => {
               state = 'done'; P.t = 0; W.t = DONE_W; G.t = 1; D.t = 1;
               fbBtn.setAttribute('aria-label', 'Sent');
               timers.push(setTimeout(() => { K.t = 1; }, 140));
+              timers.push(setTimeout(() => { openFeedback(); }, 350));
             }, 900));
             timers.push(setTimeout(() => {
               state = 'idle'; D.t = 0; G.t = 0; K.t = 0; W.t = IDLE_W;
